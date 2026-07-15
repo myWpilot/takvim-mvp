@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karma Takvim — Ülke, Takım ve Dini Günler</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:#eef0f0;
+    --bg-top:#171a2b;
+    --bg-bottom:#3a2a3f;
+    --amber:#f2a838;
+    --rust:#c1440e;
+    --teal:#2f6f6b;
+    --violet:#8a6bbf;
+    --card:#1f2236;
+    --card-border:#33374f;
+    --muted:#9ea3c0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    min-height:100vh;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:56px 24px 100px;}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-bottom:18px;
+  }
+  h1{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:700;
+    font-size:clamp(30px, 5.5vw, 50px);
+    line-height:1.08;
+    margin:0 0 20px;
+    letter-spacing:-.01em;
+  }
+  h1 span{color:var(--amber);}
+  .sub{
+    font-size:16px;
+    color:var(--muted);
+    max-width:600px;
+    line-height:1.55;
+    margin-bottom:40px;
+  }
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    padding:26px 28px;
+    margin-bottom:24px;
+  }
+  .panel h2{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .panel h2 .dot{
+    width:8px; height:8px; border-radius:50%;
+  }
+  .dot.teal{background:var(--teal);}
+  .dot.rust{background:var(--rust);}
+  .dot.violet{background:var(--violet);}
+
+  .row{display:flex; gap:14px; flex-wrap:wrap; align-items:center;}
+
+  label.chk{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:14px;
+    background:#12142380;
+    border:1px solid var(--card-border);
+    padding:9px 14px;
+    border-radius:6px;
+    cursor:pointer;
+    user-select:none;
+  }
+  label.chk input{accent-color:var(--amber);}
+
+  select, input[type=text]{
+    background:#12142380;
+    border:1px solid var(--card-border);
+    color:var(--ink);
+    padding:10px 14px;
+    border-radius:6px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14px;
+  }
+  button{
+    background:var(--amber);
+    color:#171a2b;
+    border:none;
+    padding:11px 22px;
+    border-radius:6px;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    font-family:'IBM Plex Sans', sans-serif;
+    transition:transform .1s ease;
+  }
+  button:hover{transform:translateY(-1px);}
+  button:disabled{opacity:.5; cursor:wait; transform:none;}
+  button.ghost{
+    background:transparent;
+    border:1px solid var(--amber);
+    color:var(--amber);
+  }
+
+  .hint{font-size:12px; color:var(--muted); margin-top:10px; line-height:1.5;}
+  .source-tag{
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.5;
+    margin-top:12px;
+    padding:10px 12px;
+    background:#12142380;
+    border-left:2px solid var(--amber);
+    border-radius:4px;
+  }
+  .source-tag b{color:var(--amber); font-weight:600;}
+  .scope-tag{
+    font-family:'IBM Plex Sans', sans-serif;
+    text-transform:none;
+    letter-spacing:0;
+    font-size:11px;
+    color:var(--muted);
+    background:#12142380;
+    border:1px solid var(--card-border);
+    padding:2px 8px;
+    border-radius:10px;
+    margin-left:auto;
+  }
+
+  #preview-list{margin-top:6px;}
+  .item{
+    display:grid;
+    grid-template-columns: 88px 60px 1fr;
+    gap:14px;
+    align-items:center;
+    padding:11px 6px;
+    border-bottom:1px solid #262a42;
+    font-size:14px;
+  }
+  .item:last-child{border-bottom:none;}
+  .flap{
+    font-family:'IBM Plex Mono', monospace;
+    background:#0e1020;
+    border:1px solid #2c2f4a;
+    border-radius:3px;
+    padding:4px 8px;
+    color:var(--amber);
+    font-weight:600;
+    text-align:center;
+    font-size:12px;
+  }
+  .badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    padding:3px 8px;
+    border-radius:3px;
+    text-align:center;
+  }
+  .badge.holiday{background:var(--teal); color:#0e1020;}
+  .badge.match{background:var(--rust); color:#fff;}
+  .badge.religious{background:var(--violet); color:#fff;}
+  .empty{color:var(--muted); font-size:14px;}
+
+  footer{
+    margin-top:50px;
+    padding-top:24px;
+    border-top:1px solid var(--card-border);
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+  }
+  footer code{
+    font-family:'IBM Plex Mono', monospace;
+    background:#0e1020;
+    padding:1px 6px;
+    border-radius:3px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Karma Takvim — Çalışan Prototip v0.2</div>
+  <h1>Ülkenin tatilleri,<br>tuttuğun takım,<br><span>dini günlerin</span> — tek takvimde.</h1>
+  <p class="sub">Kategorileri seç, sistem canlı veriyi çeksin ve hepsini tek bir <code>.ics</code> dosyasında birleştirsin. Telefonuna tek dosyayla ekle.</p>
+
+  <div class="panel">
+    <h2><span class="dot teal"></span>Resmi Tatiller</h2>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="chk-holiday" checked> Ekle</label>
+      <select id="country">
+        <option value="TR">🇹🇷 Türkiye</option>
+        <option value="DE">🇩🇪 Almanya</option>
+        <option value="IT">🇮🇹 İtalya</option>
+        <option value="US">🇺🇸 ABD</option>
+        <option value="GB">🇬🇧 İngiltere</option>
+      </select>
+      <select id="year">
+        <option value="2026" selected>2026</option>
+        <option value="2027">2027</option>
+      </select>
+    </div>
+    <div class="source-tag">📌 Kaynak: date.nager.at — topluluk derlemesi, ülkelerin kendi resmi gazete/hükümet yayını <b>değildir</b>. Genelde doğru ama "resmi" olarak sunulmamalı.</div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="dot rust"></span>Takım Maçları <span class="scope-tag">yalnızca futbol</span></h2>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="chk-match"> Ekle</label>
+      <input type="text" id="team" value="Arsenal" placeholder="Takım adı yaz (İngilizce isim daha güvenilir sonuç verir)">
+    </div>
+    <p class="hint">Yalnızca futbol kulüpleri destekleniyor; aynı isimde başka branş (basketbol vb.) varsa otomatik filtreleniyor. Takım adını İngilizce yazmak eşleşmeyi kolaylaştırır (örn. "Fenerbahce", "Galatasaray", "Arsenal", "Real Madrid").</p>
+    <div class="source-tag">📌 Kaynak: TheSportsDB — topluluk derlemesi, ligin (TFF, Premier League vb.) resmi verisi <b>değildir</b>. Ücretsiz katman yalnızca sıradaki birkaç maçı gösterir, tam sezon fikstürü değildir.</div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="dot violet"></span>Dini Günler</h2>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="chk-christian"> Hristiyan bayramları (Batı / Gregoryen)</label>
+      <label class="chk"><input type="checkbox" id="chk-islamic"> İslami günler (tahmini)</label>
+    </div>
+    <div class="source-tag">📌 Hristiyan tarihleri: Gregoryen Computus algoritmasıyla matematiksel olarak kesin hesaplanır (Katolik/Protestan kiliselerin kullandığı yöntem). <b>Ortodoks Kilisesi farklı bir takvim kullanır, burada dahil değildir</b> — genellikle 1-5 hafta farklı çıkar.</div>
+    <div class="source-tag">📌 İslami tarihler: ay gözlemine bağlı olduğu için matematiksel <b>tahmindir</b>, hiçbir zaman "resmi" değildir. Ülkenizin dini otoritesinin (örn. Diyanet) resmi ilanını mutlaka doğrulayın — 1 gün fark olağandır.</div>
+  </div>
+
+  <div class="row" style="margin-bottom:28px;">
+    <button id="build-btn" onclick="buildCalendar()">Takvimi Oluştur</button>
+  </div>
+
+  <div class="panel">
+    <h2>Önizleme</h2>
+    <div id="preview-list"><p class="empty">Henüz oluşturulmadı.</p></div>
+  </div>
+
+  <div class="panel" id="ics-panel" style="display:none;">
+    <h2>Takvimine Ekle</h2>
+    <p class="sub" style="margin-bottom:16px;">Seçtiğin tüm kategoriler tek dosyada. Google Takvim / Apple Takvim / Outlook'a sürükle-bırak ile ekleyebilirsin.</p>
+    <button class="ghost" onclick="downloadICS()">.ics dosyasını indir</button>
+    <div class="source-tag" style="margin-top:18px;">
+      ⚠️ <b>Önemli:</b> Dosyayı içe aktarırken ana takvimine değil, <b>yeni/ayrı bir takvime</b> ekle (örn. "Karma Takvim 2026" adında yeni bir takvim oluşturup oraya aktar).
+      Böyle yaparsan istediğin zaman o takvimi tamamen silerek <b>tüm etkinlikleri tek seferde kaldırabilirsin</b>.
+      Ana takvimine karıştırırsan, geri almak için her etkinliği tek tek silmen gerekir.
+      <br><br>
+      <b>Google Takvim'de:</b> Ayarlar → İçe/Dışa Aktar → önce sol menüden "+" ile yeni takvim oluştur → İçe Aktar ekranında hedef olarak o yeni takvimi seç.<br>
+      <b>Apple Takvim'de:</b> Dosya → Yeni Takvim ile önce ayrı bir takvim oluştur → .ics dosyasını açtığında hedef takvim olarak onu seç.
+    </div>
+  </div>
+
+  <footer>
+    Bu sayfa tamamen istemci tarafında (client-side) çalışır — sunucu, veritabanı veya API anahtarı gerektirmez. GitHub Pages / Cloudflare Pages üzerinde ücretsiz yayınlanabilir.
+    <br><br>
+    Sonraki adım fikirleri: dini günler için ülke/mezhep bazlı ayrım (Ortodoks Paskalya farklı tarihte), birden fazla takım seçimi, "abonelik linki" (webcal://) ile otomatik güncellenen takvim.
+  </footer>
+
+</div>
+
+<script>
+let combinedEvents = []; // {date: 'YYYY-MM-DD', title, type}
+
+function fmtDate(iso){
+  const d = new Date(iso+'T00:00:00');
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  return `${dd}/${mm}`;
+}
+
+// --- Easter (Meeus/Jones/Butcher Gregorian algorithm) ---
+function computeEaster(year){
+  const a = year % 19;
+  const b = Math.floor(year/100);
+  const c = year % 100;
+  const d = Math.floor(b/4);
+  const e = b % 4;
+  const f = Math.floor((b+8)/25);
+  const g = Math.floor((b-f+1)/3);
+  const h = (19*a + b - d - g + 15) % 30;
+  const i = Math.floor(c/4);
+  const k = c % 4;
+  const l = (32 + 2*e + 2*i - h - k) % 7;
+  const m = Math.floor((a + 11*h + 22*l)/451);
+  const month = Math.floor((h + l - 7*m + 114)/31);
+  const day = ((h + l - 7*m + 114) % 31) + 1;
+  return new Date(year, month-1, day);
+}
+
+function isoOf(d){ return d.toISOString().slice(0,10); }
+
+function getChristianDates(year){
+  const easter = computeEaster(year);
+  const goodFriday = new Date(easter); goodFriday.setDate(easter.getDate()-2);
+  const pentecost = new Date(easter); pentecost.setDate(easter.getDate()+49);
+  return [
+    {date: isoOf(goodFriday), title:'Kutsal Cuma (Good Friday)'},
+    {date: isoOf(easter), title:'Paskalya (Easter Sunday)'},
+    {date: isoOf(pentecost), title:'Pentekost (Pentecost)'},
+    {date: `${year}-12-25`, title:'Noel (Christmas)'}
+  ];
+}
+
+// Approximate Islamic calendar dates — moon-sighting dependent, illustrative only
+const islamicDatesTable = {
+  2026: [
+    {date:'2026-02-18', title:'Ramazan Başlangıcı (tahmini)'},
+    {date:'2026-03-20', title:'Ramazan Bayramı / Eid al-Fitr (tahmini)'},
+    {date:'2026-05-27', title:'Kurban Bayramı / Eid al-Adha (tahmini)'},
+    {date:'2026-08-25', title:'Mevlid Kandili (tahmini)'}
+  ],
+  2027: [
+    {date:'2027-02-08', title:'Ramazan Başlangıcı (tahmini)'},
+    {date:'2027-03-09', title:'Ramazan Bayramı / Eid al-Fitr (tahmini)'},
+    {date:'2027-05-16', title:'Kurban Bayramı / Eid al-Adha (tahmini)'},
+    {date:'2027-08-15', title:'Mevlid Kandili (tahmini)'}
+  ]
+};
+
+async function fetchHolidays(country, year){
+  const res = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${country}`);
+  if(!res.ok) throw new Error('Tatil verisi çekilemedi');
+  const data = await res.json();
+  return data.map(h => ({date:h.date, title:h.localName, type:'holiday'}));
+}
+
+async function fetchTeamMatches(teamName){
+  const searchRes = await fetch(`https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=${encodeURIComponent(teamName)}`);
+  if(!searchRes.ok) throw new Error('Takım bulunamadı');
+  const searchData = await searchRes.json();
+  if(!searchData.teams || searchData.teams.length===0) throw new Error('Takım bulunamadı, farklı yazım dene');
+
+  // Yalnızca futbol (Soccer) branşındaki sonuçları kabul et — aynı isimde
+  // başka branş (basketbol, voleybol vb.) varsa filtrele
+  const footballTeams = searchData.teams.filter(t => t.strSport === 'Soccer');
+  if(footballTeams.length===0) throw new Error(`"${teamName}" için futbol branşında sonuç bulunamadı (başka branşta bulundu olabilir)`);
+
+  const teamId = footballTeams[0].idTeam;
+  const teamLabel = footballTeams[0].strTeam;
+  const evRes = await fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsnext.php?id=${teamId}`);
+  if(!evRes.ok) throw new Error('Maç verisi çekilemedi');
+  const evData = await evRes.json();
+  if(!evData.events) return [];
+  return evData.events.map(e => ({
+    date: e.dateEvent,
+    title: `${e.strEvent || (e.strHomeTeam+' - '+e.strAwayTeam)} (${teamLabel})`,
+    type:'match'
+  }));
+}
+
+async function buildCalendar(){
+  const btn = document.getElementById('build-btn');
+  btn.disabled = true;
+  btn.textContent = 'Oluşturuluyor...';
+  combinedEvents = [];
+  const errors = [];
+
+  try{
+    if(document.getElementById('chk-holiday').checked){
+      const country = document.getElementById('country').value;
+      const year = document.getElementById('year').value;
+      const holidays = await fetchHolidays(country, year);
+      combinedEvents.push(...holidays);
+    }
+
+    if(document.getElementById('chk-match').checked){
+      const team = document.getElementById('team').value.trim();
+      if(team){
+        try{
+          const matches = await fetchTeamMatches(team);
+          combinedEvents.push(...matches);
+        }catch(e){ errors.push(e.message); }
+      }
+    }
+
+    const year = parseInt(document.getElementById('year').value);
+    if(document.getElementById('chk-christian').checked){
+      getChristianDates(year).forEach(d => combinedEvents.push({...d, type:'religious'}));
+    }
+    if(document.getElementById('chk-islamic').checked){
+      (islamicDatesTable[year]||[]).forEach(d => combinedEvents.push({...d, type:'religious'}));
+    }
+
+    combinedEvents.sort((a,b)=> a.date.localeCompare(b.date));
+    renderPreview(errors);
+    document.getElementById('ics-panel').style.display = combinedEvents.length ? 'block' : 'none';
+  }catch(err){
+    document.getElementById('preview-list').innerHTML = `<p class="empty">Hata: ${err.message}</p>`;
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'Takvimi Oluştur';
+  }
+}
+
+function badgeFor(type){
+  if(type==='holiday') return '<span class="badge holiday">Tatil</span>';
+  if(type==='match') return '<span class="badge match">Maç</span>';
+  return '<span class="badge religious">Dini Gün</span>';
+}
+
+function renderPreview(errors){
+  const el = document.getElementById('preview-list');
+  if(combinedEvents.length===0){
+    el.innerHTML = `<p class="empty">Hiç kategori seçilmedi ya da veri bulunamadı.</p>`;
+    return;
+  }
+  let html = combinedEvents.map(ev => `
+    <div class="item">
+      <span class="flap">${fmtDate(ev.date)}</span>
+      ${badgeFor(ev.type)}
+      <span>${ev.title}</span>
+    </div>
+  `).join('');
+  if(errors && errors.length){
+    html += `<p class="hint" style="margin-top:12px; color:var(--rust);">${errors.join(' · ')}</p>`;
+  }
+  el.innerHTML = html;
+}
+
+function downloadICS(){
+  let ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//KarmaTakvim//TR\r\nX-WR-CALNAME:Karma Takvim 2026\r\n`;
+  combinedEvents.forEach((ev, idx) => {
+    const dt = ev.date.replace(/-/g,'');
+    ics += `BEGIN:VEVENT\r\nUID:${idx}-${dt}@karmatakvim\r\nDTSTART;VALUE=DATE:${dt}\r\nSUMMARY:${ev.title.replace(/[\r\n]/g,' ')}\r\nEND:VEVENT\r\n`;
+  });
+  ics += `END:VCALENDAR`;
+
+  const blob = new Blob([ics], {type:'text/calendar'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `karma-takvim.ics`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
